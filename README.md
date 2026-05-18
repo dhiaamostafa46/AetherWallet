@@ -8,12 +8,7 @@ A robust, enterprise-grade Employee Wallet & Payroll Monolith. The system is bui
 
 AetherWallet is architected as a highly performant, secure, and decoupled **Modular Monolith** applying **Domain-Driven Design (DDD)** principles. The code is divided into self-contained business contexts inside the `/Modules` directory, ensuring simple scalability and code separation.
 
-### Visual Architecture Diagram
-The following schematic showcases the end-to-end request lifecycle, gateway authorization layers, encapsulated domain modules, queue workers, and transaction-safe database isolation:
 
-![AetherWallet System Architecture Diagram](architecture_sketch.png)
-
----
 
 ### System Data Flow Schematic (ASCII)
 ```
