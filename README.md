@@ -276,18 +276,9 @@ All routes are prefixed with `/api`. Protected routes require a valid `Authoriza
 
 ### Step 1: Backend Setup & Database Configuration
 
-By default, the backend is pre-configured to use **SQLite** for zero-configuration, instant portability. However, you can seamlessly switch to **MySQL** or **PostgreSQL** in your local environment.
+The backend is pre-configured to use **MySQL** by default (or you can seamlessly configure **PostgreSQL**).
 
-#### Option A: Running with SQLite (Default)
-No external database setup required! Simply run:
-```bash
-cd backend
-composer install
-php artisan migrate:fresh --seed --force
-php artisan serve
-```
-
-#### Option B: Running with MySQL
+#### Option A: Running with MySQL (Default)
 1. Ensure your local MySQL server is running and create an empty database named `aether_wallet`.
 2. Open the `backend/.env` file and update the database configuration section:
 ```env
@@ -306,7 +297,7 @@ php artisan migrate:fresh --seed --force
 php artisan serve
 ```
 
-#### Option C: Running with PostgreSQL
+#### Option B: Running with PostgreSQL
 1. Ensure your local PostgreSQL server is running and create an empty database named `aether_wallet`.
 2. Open the `backend/.env` file and update the database configuration section:
 ```env
