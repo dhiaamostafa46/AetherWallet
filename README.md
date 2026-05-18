@@ -272,7 +272,7 @@ All routes are prefixed with `/api`. Protected routes require a valid `Authoriza
 
 ### Requirements
 - PHP 8.2+ & Composer
-- Node.js 20+ & NPM
+- MySQL 8+ or PostgreSQL 15+
 
 ### Step 1: Backend Setup & Database Configuration
 
