@@ -1,0 +1,6 @@
+{
+    "Employee": true,
+    "Bank": true,
+    "Transaction": true,
+    "Payroll": true
+}

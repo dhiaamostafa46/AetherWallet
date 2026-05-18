@@ -1,0 +1,853 @@
+{
+  "info": {
+    "_postman_id": "a931fd0d-e2b6-4b5d-969a-2eb6fbc5707c",
+    "name": "AetherWallet ERP API Collection",
+    "description": "Complete professional Postman collection for the AetherWallet Modular Monolith ERP System. Fully automated, using collection variables, self-populating IDs, dynamic timestamps, and strict payload matching for zero-configuration testing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Auth & System Health",
+      "item": [
+        {
+          "name": "Check Application Health",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/health",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Checks database and application operational status."
+          },
+          "response": []
+        },
+        {
+          "name": "Administrator Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.token) {",
+                  "    pm.collectionVariables.set(\"token\", response.data.token);",
+                  "    console.log(\"Sanctum token extracted and saved as collection variable:\", response.data.token);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "Authenticates administrative user and automatically stores the token in collection variables."
+          },
+          "response": []
+        },
+        {
+          "name": "Logout Session",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": "Revokes the current active session Sanctum token."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Employee Management",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees?per_page=15&status=active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "employees"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "status",
+                  "value": "active"
+                }
+              ]
+            },
+            "description": "Get paginated, searchable, and filterable list of employees."
+          },
+          "response": []
+        },
+        {
+          "name": "Create Employee Profile",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"employee_id\", response.data.id);",
+                  "    console.log(\"Auto-saved employee_id:\", response.data.id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"John\",\n  \"last_name\": \"Doe\",\n  \"email\": \"john.{{$timestamp}}@example.com\",\n  \"status\": \"active\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "employees"
+              ]
+            },
+            "description": "Adds a new employee profile to the system and extracts their ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Show Employee Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/employees/{{employee_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "{{employee_id}}"
+              ]
+            },
+            "description": "Fetches a specific employee's personal profile, department, and active wallets."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Employee Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"suspended\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/employees/{{employee_id}}/status",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "employees",
+                "{{employee_id}}",
+                "status"
+              ]
+            },
+            "description": "Transitions employee state between active, suspended, or terminated."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Wallet Operations",
+      "item": [
+        {
+          "name": "Open Employee Wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"wallet_id\", response.data.id);",
+                  "    console.log(\"Auto-saved wallet_id:\", response.data.id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"name\": \"Salary Wallet\",\n  \"currency\": \"SAR\",\n  \"balance\": 1000.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallets"
+              ]
+            },
+            "description": "Generates a new named ledger account/wallet under employee profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Credit Wallet Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500.00,\n  \"category\": \"bonus\",\n  \"idempotency_key\": \"credit_txn_key_{{$timestamp}}\",\n  \"reference_id\": \"REF-BONUS-{{$timestamp}}\",\n  \"description\": \"Outstanding performance holiday bonus\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/wallets/{{wallet_id}}/credit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "{{wallet_id}}",
+                "credit"
+              ]
+            },
+            "description": "Deposits funds into employee wallet securely using optimistic database lock and idempotency checks."
+          },
+          "response": []
+        },
+        {
+          "name": "Debit Wallet Balance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 200.00,\n  \"category\": \"fee\",\n  \"idempotency_key\": \"debit_txn_key_{{$timestamp}}\",\n  \"reference_id\": \"REF-FEE-{{$timestamp}}\",\n  \"description\": \"System maintenance service fee\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/wallets/{{wallet_id}}/debit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "{{wallet_id}}",
+                "debit"
+              ]
+            },
+            "description": "Debits funds from employee wallet, verifying sufficient spendable balance (excluding frozen holds)."
+          },
+          "response": []
+        },
+        {
+          "name": "Same-Currency Funds Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source_wallet_id\": \"{{wallet_id}}\",\n  \"destination_wallet_id\": \"{{destination_wallet_id}}\",\n  \"amount\": 300.00,\n  \"idempotency_key\": \"transfer_txn_key_{{$timestamp}}\",\n  \"reference_id\": \"REF-TXFR-{{$timestamp}}\",\n  \"description\": \"Transferring funds from Salary to Savings wallet\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/wallets/transfer",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallets",
+                "transfer"
+              ]
+            },
+            "description": "Double-entry bookkeeping funds transfer. Requires matching ISO currencies."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Transactions Ledger",
+      "item": [
+        {
+          "name": "Get Ledger History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/transactions?per_page=15&wallet_id={{wallet_id}}&type=credit&category=payroll_deposit",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "transactions"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "wallet_id",
+                  "value": "{{wallet_id}}"
+                },
+                {
+                  "key": "type",
+                  "value": "credit"
+                },
+                {
+                  "key": "category",
+                  "value": "payroll_deposit"
+                }
+              ]
+            },
+            "description": "Access full, immutable ledger history entries with robust double-entry column structures."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Bank Settlements & Webhooks",
+      "item": [
+        {
+          "name": "Get Outbound Withdrawals",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/withdrawals?per_page=15&wallet_id={{wallet_id}}&status=pending",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "withdrawals"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15"
+                },
+                {
+                  "key": "wallet_id",
+                  "value": "{{wallet_id}}"
+                },
+                {
+                  "key": "status",
+                  "value": "pending"
+                }
+              ]
+            },
+            "description": "Lists all outbound bank transfer requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Request Outbound Withdrawal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data) {",
+                  "    if (response.data.id) {",
+                  "        pm.collectionVariables.set(\"withdrawal_id\", response.data.id);",
+                  "        console.log(\"Auto-saved withdrawal_id:\", response.data.id);",
+                  "    }",
+                  "    if (response.data.bank_transaction_id) {",
+                  "        pm.collectionVariables.set(\"bank_transaction_id\", response.data.bank_transaction_id);",
+                  "        console.log(\"Auto-saved bank_transaction_id:\", response.data.bank_transaction_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"wallet_id\": \"{{wallet_id}}\",\n  \"amount\": 400.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/withdrawals",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "withdrawals"
+              ]
+            },
+            "description": "Submits a request to withdraw money. Holds balance and generates bank transaction reference."
+          },
+          "response": []
+        },
+        {
+          "name": "Partner Bank Callback Webhook",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank_transaction_id\": \"{{bank_transaction_id}}\",\n  \"status\": \"success\",\n  \"failure_reason\": null\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bank/callback",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "bank",
+                "callback"
+              ]
+            },
+            "description": "Public webhook mock/callback API. Processes external bank clearance to unlock holds and post final ledgers."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "6. Payroll Runs",
+      "item": [
+        {
+          "name": "External Payroll Employee Sync",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.employee_id) {",
+                  "    pm.collectionVariables.set(\"employee_id\", response.data.employee_id);",
+                  "    console.log(\"Auto-saved employee_id from external sync:\", response.data.employee_id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_payroll_id\": \"EXT-909\",\n  \"first_name\": \"Sarah\",\n  \"last_name\": \"Smith\",\n  \"email\": \"sarah.{{$timestamp}}@hr.com\",\n  \"status\": \"active\",\n  \"currency\": \"SAR\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payroll/employees",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payroll",
+                "employees"
+              ]
+            },
+            "description": "Webhook endpoint to sync/onboard an employee directly from external HR database. Correctly formatted as flat object."
+          },
+          "response": []
+        },
+        {
+          "name": "Execute Bulk Salary Run",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.payroll_run_id) {",
+                  "    pm.collectionVariables.set(\"payroll_run_id\", response.data.payroll_run_id);",
+                  "    console.log(\"Auto-saved payroll_run_id:\", response.data.payroll_run_id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payroll_run_id\": \"RUN_MAY_2026_{{$timestamp}}\",\n  \"period\": \"2026-05\",\n  \"payments\": [\n    {\n      \"external_payroll_id\": \"EXT-909\",\n      \"amount\": 5000.00,\n      \"currency\": \"SAR\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payroll/salary-runs",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payroll",
+                "salary-runs"
+              ]
+            },
+            "description": "Dispatches a bulk corporate salary run. The payload fully matches the controller validators (payroll_run_id, period, and payments list)."
+          },
+          "response": []
+        },
+        {
+          "name": "Track Salary Run Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/payroll/salary-runs/{{payroll_run_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payroll",
+                "salary-runs",
+                "{{payroll_run_id}}"
+              ]
+            },
+            "description": "Tracks real-time status and error reports of background queue processing for a bulk salary run."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "7. Administrative Users",
+      "item": [
+        {
+          "name": "List Administrative Users",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users?per_page=15",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "per_page",
+                  "value": "15"
+                }
+              ]
+            },
+            "description": "Lists backend administration accounts and their assigned RBAC security roles."
+          },
+          "response": []
+        },
+        {
+          "name": "Register Administrative User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"user_id\", response.data.id);",
+                  "    console.log(\"Auto-saved user_id:\", response.data.id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Ahmed\",\n  \"email\": \"sarah.admin.{{$timestamp}}@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Registers a new backend administrator/HR Manager user."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Administrative User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Updated\",\n  \"email\": \"sarah.admin.{{$timestamp}}@example.com\",\n  \"is_active\": true,\n  \"role\": \"hr_manager\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Updates administrative user profile data or active status."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Administrative User",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "Performs a soft delete of the administrative user account."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          ""
+        ],
+        "type": "javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          ""
+        ],
+        "type": "javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employee_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "destination_wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "withdrawal_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bank_transaction_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "payroll_run_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
