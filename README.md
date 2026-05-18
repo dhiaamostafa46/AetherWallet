@@ -1,6 +1,6 @@
 # AetherWallet — Employee Wallet & Payroll Integration
 
-A robust, enterprise-grade Employee Wallet & Payroll Monolith. The system is built with a **Laravel 12 Modular Monolith** backend and a **Next.js 16 (App Router)** frontend, fully implementing rigorous security, localization, ACID-compliant transactions, and a premium administrative dashboard.
+A robust, enterprise-grade Employee Wallet & Payroll Monolith. The system is built with a **Laravel 12 Modular Monolith** backend, fully implementing rigorous security, multi-language localization, ACID-compliant transactions, and self-authenticating testing pipelines.
 
 ---
 
@@ -18,7 +18,7 @@ The following schematic showcases the end-to-end request lifecycle, gateway auth
 ### System Data Flow Schematic (ASCII)
 ```
 +-----------------------------------------------------------------------------------+
-|                                 CLIENT / NEXT.JS CONSOLE                          |
+|                            CLIENT / API CLIENT (e.g., Postman)                    |
 +-----------------------------------------------------------------------------------+
                                          |
                                          v [HTTPS Request]
@@ -41,7 +41,7 @@ The following schematic showcases the end-to-end request lifecycle, gateway auth
           |                                  |                        |
           v [Async Queue Jobs]               v [ACID Reads/Writes]    v [Pessimistic Locks]
 +----------------------+           +-------------------+   +------------------------+
-|    QUEUE WORKERS     |           |  SQLITE DATABASE  |   |  PESSIMISTIC ROW LOCK  |
+|    QUEUE WORKERS     |           | MySQL/PostgreSQL  |   |  PESSIMISTIC ROW LOCK  |
 | - ProcessSalaryJob   |           | - Transactions    |   | - SELECT FOR UPDATE    |
 | - ProcessWithdrawal  |           | - Employees       |   | - Enforces sequential  |
 |                      |           | - Wallets (State) |   |   balance adjustments  |
@@ -77,7 +77,7 @@ backend/
 │   │   ├── app/
 │   │   │   ├── Controllers/             <-- REST APIs for profile and wallet management
 │   │   │   ├── DTOs/                    <-- Data Transfer Objects for type-safe payloads
-│   │   │   ├── Models/                  <-- Employee and Wallet SQLite schemas
+│   │   │   ├── Models/                  <-- Employee and Wallet schemas
 │   │   │   ├── Repositories/            <-- Data access layer utilizing SELECT FOR UPDATE holds
 │   │   │   └── Services/                <-- Computes financial balances and ledger entries
 │   ├── Transaction/                     <-- Domain: Double-Entry Immutable Ledger
@@ -101,16 +101,6 @@ backend/
     └── api.php                          <-- Gateway API router mapped with permission checks
 ```
 
-#### 🎨 Next.js 15 Frontend Structure
-```text
-frontend/
-├── src/
-│   └── app/
-│       ├── globals.css                  <-- UI styling themes & Shadcn HSL variables
-│       ├── layout.tsx                   <-- Global container loading Geist fonts and styles
-│       └── page.tsx                     <-- Premium Management Console supporting full RTL/LTR
-```
-
 ---
 
 ### 🔄 System Operational Flow (Asynchronous Salary Runs)
@@ -119,13 +109,13 @@ To ensure system responsiveness and prevent HTTP gateway timeouts, massive month
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Admin as Admin Console (Next.js)
+    actor Admin as Admin / API Client (e.g. Postman)
     participant API as Gateway Router (PayrollController)
     participant PS as Payroll Coordinator (PayrollService)
     participant Queue as Queue Broker (Queue/Redis)
     participant Worker as Background Consumer (ProcessSalaryPaymentJob)
     participant WS as Wallet Manager (WalletService)
-    participant DB as SQLite Storage (SELECT FOR UPDATE)
+    participant DB as MySQL/PostgreSQL Storage (SELECT FOR UPDATE)
 
     Admin->>API: Execute Batch Salary Run (HTTP POST)
     Note over API: Verifies custom Bearer Auth & Spatie 'trigger payroll' permission
@@ -134,7 +124,7 @@ sequenceDiagram
         PS->>Queue: Dispatch ProcessSalaryPaymentJob (Async Task)
     end
     PS-->>API: Return immediate batch processing status (processing)
-    API-->>Admin: Display live processing progress on console screen
+    API-->>Admin: Display live processing status in response payload
 
     Note over Worker: Async queue worker picks up job from queue
     Queue->>Worker: Consume Job
@@ -143,7 +133,7 @@ sequenceDiagram
     WS->>DB: Insert double-entry ledger record
     WS->>DB: Update wallet available balance
     DB-->>Worker: Commit Transaction & release row lock
-    Note over Worker: Fire realtime notification to update console progress
+    Note over Worker: Complete background ledger processing
 ```
 
 ---
@@ -336,23 +326,15 @@ php artisan serve
 ```
 *(The backend will run on `http://localhost:8000`)*
 
-### Step 2: Frontend Setup
-```bash
-cd frontend
-npm install
-npm run dev
-```
-*(The frontend will run on `http://localhost:3000`)*
+### Step 2: Access & Explore the APIs via Postman
 
-### Step 3: Access the Dashboard Console
-Open `http://localhost:3000`. 
-1. **Login Screen**: The dashboard is secured by our `CustomApiAuth` middleware. Enter the pre-seeded admin credentials:
+All protected API endpoints require Bearer Token authorization, handled natively by our custom middleware.
+
+1. **Pre-seeded Admin Account Credentials**:
    - **Email**: `admin@example.com`
    - **Password**: `password123`
-2. **Explore the Workspace**: Once logged in, the dashboard dynamically manages the Bearer token, authorizing you to:
-   - Onboard employees and manage wallets.
-   - Run multi-line simulated payroll batches.
-   - Approve/Reject bank withdrawals via the **Bank Settlements** webhook simulator.
+2. **Postman Workspace Integration**:
+   - Simply load the provided collection and run the **Login** request to fetch the Bearer Token. All subsequent requests automatically inherit the session, letting you instantly onboard employees, fund wallets, initiate payouts, or run bulk payroll simulations.
 
 ---
 
@@ -396,14 +378,6 @@ The project includes an upgraded Postman collection file in the root directory:
 
 ---
 
-## 🎨 Frontend Light-Theme Aesthetic (Shadcn UI Standards)
-The Next.js frontend is built using standard semantic variables and elegant **Shadcn UI light theme parameters**:
-- **Backgrounds**: High-contrast, clean slate backgrounds (`bg-slate-50` and `bg-background`).
-- **Cards**: Minimalist borders, solid white glass-panels (`bg-card`), crisp active borders, and refined text-muted variables.
-- **Interactivity**: Micro-animations, responsive layout transitions, and high-visibility status tags.
-
----
-
 ## 🚀 What I Would Improve With More Time
 
 If given additional time to scale AetherWallet to a high-volume, multi-national production workload, we would implement the following enhancements:
@@ -415,4 +389,4 @@ If given additional time to scale AetherWallet to a high-volume, multi-national 
    - Build an integrated foreign exchange (FX) conversion service. This would fetch live exchange rates from trusted external APIs, cache them in Redis, and handle safe multi-currency transfers or withdrawals (e.g. converting SAR to USD or EUR) with complete double-entry transaction ledgers mapping original amounts, conversion rates, and exact exchange spreads.
 
 3. **Add Real-Time Notifications via WebSockets**:
-   - Integrate a WebSocket broadcasting layer (via Laravel Reverb or Pusher) to push instantaneous, real-time updates directly to the Next.js administrative console. This would update progress bars for asynchronous payroll runs, notify admins immediately when a bank callback succeeds/fails, and update wallet states dynamically without requiring a manual page refresh.
+   - Integrate a WebSocket broadcasting layer (via Laravel Reverb or Pusher) to push instantaneous, real-time updates directly to administrative console clients. This would update progress bars for asynchronous payroll runs, notify clients immediately when a bank callback succeeds/fails, and update wallet states dynamically without requiring a manual page refresh.
