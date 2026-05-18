@@ -98,5 +98,25 @@ class WithdrawalController extends Controller
             ], 400);
         }
     }
+
+    /**
+     * Display the specified withdrawal.
+     */
+    public function show(string $id): JsonResponse
+    {
+        $withdrawal = $this->withdrawalService->getWithdrawal($id);
+
+        if (!$withdrawal) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Withdrawal request not found.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => new WithdrawalResource($withdrawal)
+        ]);
+    }
 }
 

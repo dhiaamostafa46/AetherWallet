@@ -168,7 +168,7 @@ abstract class BaseRepository
     {
         $model = $this->model->newInstance($input);
         $model->save();
-        if ($withLog) {
+        if ($withLog && function_exists('activity')) {
             activity()
                 ->causedBy(auth()->user())
                 ->withProperties($input)
@@ -184,7 +184,7 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model|null
      */
-    public function find(int $id, array $columns = ['*'])
+    public function find($id, array $columns = ['*'])
     {
         $query = $this->model->newQuery();
         $model = $query->find($id, $columns);
@@ -201,14 +201,14 @@ abstract class BaseRepository
      *
      * @return \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Eloquent\Builder[]|\Illuminate\Database\Eloquent\Collection|Model
      */
-    public function update(array $input, int $id, bool $withLog = true)
+    public function update(array $input, $id, bool $withLog = true)
     {
         $query = $this->model->newQuery();
 
         $model = $query->findOrFail($id);
         $model->fill($input);
         $model->save();
-        if ($withLog) {
+        if ($withLog && function_exists('activity')) {
             activity()
                 ->causedBy(auth()->user())
                 ->withProperties($input)
@@ -224,12 +224,12 @@ abstract class BaseRepository
      *
      * @return bool|mixed|null
      */
-    public function delete(int $id, bool $withLog = true)
+    public function delete($id, bool $withLog = true)
     {
         $query = $this->model->newQuery();
 
         $model = $query->findOrFail($id);
-        if ($withLog) {
+        if ($withLog && function_exists('activity')) {
             activity()
                 ->causedBy(auth()->user())
                 ->withProperties($model->getDirty())

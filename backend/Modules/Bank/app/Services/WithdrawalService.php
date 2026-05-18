@@ -37,6 +37,10 @@ class WithdrawalService
                 throw new Exception('Wallet not found.');
             }
 
+            if ($wallet->employee && $wallet->employee->status === 'terminated') {
+                throw new Exception('Cannot request withdrawal for a terminated employee.');
+            }
+
             // Verify spendable balance
             $spendable = (float) ($wallet->balance - $wallet->frozen_balance);
             if ($spendable < $amount) {
@@ -135,6 +139,14 @@ class WithdrawalService
 
             return $withdrawal->refresh();
         });
+    }
+
+    /**
+     * Find a withdrawal by ID.
+     */
+    public function getWithdrawal(string $id): ?Withdrawal
+    {
+        return $this->withdrawalRepository->findById($id);
     }
 
     /**

@@ -280,4 +280,68 @@ class WalletIntegrationTest extends TestCase
             'category' => 'withdrawal',
         ]);
     }
+
+    /**
+     * Test Employee Offboarding and transaction prevention.
+     */
+    public function test_employee_offboarding_and_transaction_prevention(): void
+    {
+        // 1. Onboard employee via payroll sync
+        $syncResponse = $this->authPost('/api/payroll/employees', [
+            'external_payroll_id' => 'EMP_HR_999',
+            'first_name' => 'Charlie',
+            'last_name' => 'Brown',
+            'email' => 'charlie@example.com',
+            'status' => 'active',
+            'currency' => 'USD',
+        ]);
+        $syncResponse->assertStatus(200);
+        $employeeId = $syncResponse->json('data.employee_id');
+
+        // Verify wallet was auto-created and has USD
+        $wallet = Wallet::where('employee_id', $employeeId)->first();
+        $this->assertNotNull($wallet);
+        $this->assertEquals('USD', $wallet->currency);
+
+        // Fund it with $500
+        $this->authPost("/api/wallets/{$wallet->id}/credit", [
+            'amount' => 500,
+            'category' => 'bonus',
+            'idempotency_key' => 'charlie_initial_bonus',
+        ]);
+        $wallet->refresh();
+        $this->assertEquals(500, $wallet->balance);
+
+        // 2. Offboard the employee via webhook
+        $offboardResponse = $this->authPost('/api/payroll/offboard', [
+            'external_payroll_id' => 'EMP_HR_999',
+            'offboarding_reason' => 'Contract ended',
+        ]);
+        $offboardResponse->assertStatus(200);
+        $offboardResponse->assertJsonPath('data.action', 'offboarded');
+        $offboardResponse->assertJsonPath('data.status', 'terminated');
+
+        // 3. Try to credit their wallet (must fail)
+        $creditResponse = $this->authPost("/api/wallets/{$wallet->id}/credit", [
+            'amount' => 100,
+            'category' => 'bonus',
+            'idempotency_key' => 'charlie_terminated_credit',
+        ]);
+        $creditResponse->assertStatus(400);
+
+        // 4. Try to debit their wallet (must fail)
+        $debitResponse = $this->authPost("/api/wallets/{$wallet->id}/debit", [
+            'amount' => 50,
+            'category' => 'fee',
+            'idempotency_key' => 'charlie_terminated_debit',
+        ]);
+        $debitResponse->assertStatus(400);
+
+        // 5. Try to withdraw (must fail)
+        $withdrawResponse = $this->authPost('/api/withdrawals', [
+            'wallet_id' => $wallet->id,
+            'amount' => 100,
+        ]);
+        $withdrawResponse->assertStatus(400);
+    }
 }

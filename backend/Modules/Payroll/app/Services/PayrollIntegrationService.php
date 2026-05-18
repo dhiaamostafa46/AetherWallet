@@ -74,6 +74,43 @@ class PayrollIntegrationService
     }
 
     /**
+     * React to employee offboarding/termination from simulated HR system.
+     */
+    public function offboardEmployee(array $data): array
+    {
+        $externalPayrollId = $data['external_payroll_id'];
+
+        $employee = $this->employeeRepository->findByExternalPayrollId($externalPayrollId);
+        if (!$employee) {
+            throw new Exception("Employee with External Payroll ID {$externalPayrollId} not found.");
+        }
+
+        if ($employee->status === 'terminated') {
+            Log::info("Employee {$employee->id} is already offboarded/terminated.");
+            return [
+                'success' => true,
+                'action' => 'already_offboarded',
+                'employee_id' => $employee->id,
+                'status' => $employee->status,
+            ];
+        }
+
+        // Update employee status to terminated
+        $this->employeeService->updateStatus($employee->id, 'terminated');
+        
+        Log::info("Offboarded employee: {$employee->id} from external payroll. Reason: " . ($data['offboarding_reason'] ?? 'None'));
+
+        return [
+            'success' => true,
+            'action' => 'offboarded',
+            'employee_id' => $employee->id,
+            'status' => 'terminated',
+            'offboarding_reason' => $data['offboarding_reason'] ?? null,
+            'termination_date' => $data['termination_date'] ?? now()->toDateString(),
+        ];
+    }
+
+    /**
      * Processes salary runs.
      * $payrollData contains:
      * - 'payroll_run_id': uniquely identifies this run (idempotency key)

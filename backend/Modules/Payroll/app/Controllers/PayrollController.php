@@ -45,6 +45,33 @@ class PayrollController extends Controller
     }
 
     /**
+     * Webhook endpoint to offboard/terminate employee from external HR system.
+     */
+    public function offboard(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'external_payroll_id' => 'required|string|max:255',
+            'offboarding_reason' => 'sometimes|nullable|string|max:255',
+            'termination_date' => 'sometimes|nullable|date_format:Y-m-d',
+        ]);
+
+        try {
+            $result = $this->payrollService->offboardEmployee($validated);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Employee offboarded successfully.',
+                'data' => $result
+            ]);
+        } catch (Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
      * Webhook endpoint to trigger a salary payment run.
      */
     public function salaryRun(Request $request): JsonResponse

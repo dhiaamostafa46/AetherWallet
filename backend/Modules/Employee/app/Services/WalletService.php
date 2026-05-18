@@ -49,6 +49,10 @@ class WalletService
                 throw new Exception('Wallet not found.');
             }
 
+            if ($wallet->employee && $wallet->employee->status === 'terminated') {
+                throw new Exception('Cannot transact on a terminated employee\'s wallet.');
+            }
+
             // Perform credit math
             $newBalance = (float) $wallet->balance + $amount;
             $this->walletRepository->updateBalances($wallet->id, $newBalance, (float) $wallet->frozen_balance);
@@ -95,6 +99,10 @@ class WalletService
             $wallet = $this->walletRepository->findByIdWithLock($walletId);
             if (!$wallet) {
                 throw new Exception('Wallet not found.');
+            }
+
+            if ($wallet->employee && $wallet->employee->status === 'terminated') {
+                throw new Exception('Cannot transact on a terminated employee\'s wallet.');
             }
 
             // Calculate active spendable balance
@@ -174,6 +182,14 @@ class WalletService
 
             if (!$sourceWallet || !$destWallet) {
                 throw new Exception('One or both wallets not found.');
+            }
+
+            if ($sourceWallet->employee && $sourceWallet->employee->status === 'terminated') {
+                throw new Exception('Cannot transfer funds from a terminated employee\'s wallet.');
+            }
+
+            if ($destWallet->employee && $destWallet->employee->status === 'terminated') {
+                throw new Exception('Cannot transfer funds to a terminated employee\'s wallet.');
             }
 
             if (strtoupper($sourceWallet->currency) !== strtoupper($destWallet->currency)) {

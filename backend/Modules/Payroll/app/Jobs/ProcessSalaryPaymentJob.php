@@ -80,7 +80,7 @@ class ProcessSalaryPaymentJob implements ShouldQueue
                     $state['successful_jobs']++;
                     $state['pending_jobs']--;
                     if ($state['pending_jobs'] <= 0) {
-                        $state['status'] = $state['failed_jobs'] > 0 ? 'completed_with_errors' : 'completed';
+                        $state['status'] = $state['failed_jobs'] > 0 ? 'partially_failed' : 'completed';
                     }
                     \Illuminate\Support\Facades\Cache::put("payroll_run_{$payrollRunId}", $state, now()->addDays(7));
                 }
@@ -103,7 +103,7 @@ class ProcessSalaryPaymentJob implements ShouldQueue
                         'failed_at' => now()->toIso8601String()
                     ];
                     if ($state['pending_jobs'] <= 0) {
-                        $state['status'] = 'completed_with_errors';
+                        $state['status'] = 'partially_failed';
                     }
                     \Illuminate\Support\Facades\Cache::put("payroll_run_{$payrollRunId}", $state, now()->addDays(7));
                 }

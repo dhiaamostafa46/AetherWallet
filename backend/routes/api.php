@@ -41,11 +41,13 @@ Route::middleware('auth.custom')->group(function () {
 
     // Bank & Withdrawal Routes
     Route::get('withdrawals', [WithdrawalController::class, 'index']);
+    Route::get('withdrawals/{id}', [WithdrawalController::class, 'show']);
     Route::post('withdrawals', [WithdrawalController::class, 'store']);
 
     // Payroll webhook simulation (requires 'trigger payroll' permission)
     Route::middleware('auth.custom:trigger payroll')->group(function () {
         Route::post('payroll/employees', [PayrollController::class, 'syncEmployee']);
+        Route::post('payroll/offboard', [PayrollController::class, 'offboard']);
         Route::post('payroll/salary-runs', [PayrollController::class, 'salaryRun']);
         Route::get('payroll/salary-runs/{id}', [PayrollController::class, 'getSalaryRunStatus']);
     });

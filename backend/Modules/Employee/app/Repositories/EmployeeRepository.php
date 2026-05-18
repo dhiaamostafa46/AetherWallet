@@ -54,7 +54,9 @@ class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInt
         $data = $dto->toArray();
         if (empty($data['external_payroll_id'])) {
             // Auto-generate Job Number: e.g. EMP-10001
-            $latestEmployee = Employee::orderBy('created_at', 'desc')->first();
+            $latestEmployee = Employee::where('external_payroll_id', 'like', 'EMP-%')
+                ->orderBy('created_at', 'desc')
+                ->first();
             $nextNumber = 10001;
             if ($latestEmployee && $latestEmployee->external_payroll_id) {
                 if (preg_match('/EMP-(\d+)/', $latestEmployee->external_payroll_id, $matches)) {

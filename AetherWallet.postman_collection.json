@@ -11,12 +11,35 @@
       "item": [
         {
           "name": "Check Application Health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Health check returns UP\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.status).to.eql(\"UP\");",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "noauth"
             },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/health",
               "host": [
@@ -38,6 +61,12 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Login successful\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.token).to.not.be.null;",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data && response.data.token) {",
                   "    pm.collectionVariables.set(\"token\", response.data.token);",
@@ -56,6 +85,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -82,7 +116,13 @@
           "name": "Logout Session",
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/logout",
               "host": [
@@ -106,7 +146,13 @@
           "name": "List Employees",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/employees?per_page=15&status=active",
               "host": [
@@ -138,6 +184,12 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Employee profile created successfully\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.not.be.null;",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data && response.data.id) {",
                   "    pm.collectionVariables.set(\"employee_id\", response.data.id);",
@@ -153,6 +205,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -179,7 +236,13 @@
           "name": "Show Employee Profile",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/employees/{{employee_id}}",
               "host": [
@@ -202,6 +265,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -238,6 +306,12 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Employee wallet opened successfully\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.not.be.null;",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data && response.data.id) {",
                   "    pm.collectionVariables.set(\"wallet_id\", response.data.id);",
@@ -253,6 +327,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -276,12 +355,87 @@
           "response": []
         },
         {
-          "name": "Credit Wallet Balance",
+          "name": "Open Savings Wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Savings wallet opened successfully\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.not.be.null;",
+                  "});",
+                  "const response = pm.response.json();",
+                  "if (response.success && response.data && response.data.id) {",
+                  "    pm.collectionVariables.set(\"destination_wallet_id\", response.data.id);",
+                  "    console.log(\"Auto-saved destination_wallet_id:\", response.data.id);",
+                  "}"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": \"{{employee_id}}\",\n  \"name\": \"Savings Wallet\",\n  \"currency\": \"SAR\",\n  \"balance\": 200.0\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/wallets",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "wallets"
+              ]
+            },
+            "description": "Generates a new named ledger account/wallet under employee profile."
+          },
+          "response": []
+        },
+        {
+          "name": "Credit Wallet Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Wallet credited successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -308,11 +462,31 @@
         },
         {
           "name": "Debit Wallet Balance",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Wallet debited successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -339,11 +513,31 @@
         },
         {
           "name": "Same-Currency Funds Transfer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Funds transferred successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -376,7 +570,13 @@
           "name": "Get Ledger History",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/transactions?per_page=15&wallet_id={{wallet_id}}&type=credit&category=payroll_deposit",
               "host": [
@@ -418,7 +618,13 @@
           "name": "Get Outbound Withdrawals",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/withdrawals?per_page=15&wallet_id={{wallet_id}}&status=pending",
               "host": [
@@ -454,6 +660,12 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Withdrawal requested successfully\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.id).to.not.be.null;",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data) {",
                   "    if (response.data.id) {",
@@ -477,6 +689,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
               }
             ],
             "body": {
@@ -498,7 +715,48 @@
           "response": []
         },
         {
+          "name": "Get Withdrawal Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/withdrawals/{{withdrawal_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "withdrawals",
+                "{{withdrawal_id}}"
+              ]
+            },
+            "description": "Fetches the status and details of a specific bank withdrawal request by ID."
+          },
+          "response": []
+        },
+        {
           "name": "Partner Bank Callback Webhook",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Bank callback processed successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "noauth"
@@ -507,6 +765,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -542,6 +805,12 @@
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Employee synced from payroll successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.employee_id).to.not.be.null;",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data && response.data.employee_id) {",
                   "    pm.collectionVariables.set(\"employee_id\", response.data.employee_id);",
@@ -557,6 +826,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -581,12 +855,70 @@
           "response": []
         },
         {
+          "name": "External Payroll Employee Offboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Employee offboarded successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.action).to.eql(\"offboarded\");",
+                  "    pm.expect(response.data.status).to.eql(\"terminated\");",
+                  "});"
+                ],
+                "type": "javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"external_payroll_id\": \"EXT-909\",\n  \"offboarding_reason\": \"Contract ended\",\n  \"termination_date\": \"2026-05-18\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payroll/offboard",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "payroll",
+                "offboard"
+              ]
+            },
+            "description": "Simulates an offboarding event from the payroll partner, updating the employee's status to terminated and freezing wallets."
+          },
+          "response": []
+        },
+        {
           "name": "Execute Bulk Salary Run",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
+                  "pm.test(\"Bulk salary run initiated successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    var response = pm.response.json();",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.data.status).to.eql(\"processing\");",
+                  "});",
                   "const response = pm.response.json();",
                   "if (response.success && response.data && response.data.payroll_run_id) {",
                   "    pm.collectionVariables.set(\"payroll_run_id\", response.data.payroll_run_id);",
@@ -602,6 +934,11 @@
             "header": [
               {
                 "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
                 "value": "application/json",
                 "type": "text"
               }
@@ -629,7 +966,13 @@
           "name": "Track Salary Run Status",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/payroll/salary-runs/{{payroll_run_id}}",
               "host": [
@@ -655,7 +998,13 @@
           "name": "List Administrative Users",
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/users?per_page=15",
               "host": [
@@ -700,6 +1049,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
               }
             ],
             "body": {
@@ -729,6 +1083,11 @@
                 "key": "Content-Type",
                 "value": "application/json",
                 "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
               }
             ],
             "body": {
@@ -754,7 +1113,13 @@
           "name": "Delete Administrative User",
           "request": {
             "method": "DELETE",
-            "header": [],
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/api/users/{{user_id}}",
               "host": [
